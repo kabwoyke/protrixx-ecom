@@ -22,6 +22,6 @@ class DatabaseSeeder extends Seeder
 
         $owner->assignRole(Role::Owner);
 
-        $this->call(CatalogSeeder::class);
+        $this->call([CatalogSeeder::class, DeliveryZoneSeeder::class]);
     }
 }

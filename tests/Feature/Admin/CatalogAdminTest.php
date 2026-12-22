@@ -108,3 +108,27 @@ it('lets only the owner delete a product', function () {
 
     $this->assertModelMissing($product);
 });
+
+it('does not overwrite stock that changed while the form was open', function () {
+    signIn(Role::Owner);
+    $variant = Product::factory()->priced(100, stock: 10)->create()->variants()->sole();
+    $form = Livewire::test(EditProduct::class, ['record' => $variant->product_id]);
+    $variant->update(['stock' => 7]);
+
+    $form->call('save')->assertHasNoFormErrors();
+
+    expect($variant->refresh()->stock)->toBe(7);
+});
+
+it('rejects a stock edit based on an out-of-date figure', function () {
+    signIn(Role::Owner);
+    $variant = Product::factory()->priced(100, stock: 10)->create()->variants()->sole();
+    $form = Livewire::test(EditProduct::class, ['record' => $variant->product_id]);
+    $variant->update(['stock' => 7]);
+
+    $form->set("data.variants.record-{$variant->id}.stock", 12)
+        ->call('save')
+        ->assertHasFormErrors(["variants.record-{$variant->id}.stock"]);
+
+    expect($variant->refresh()->stock)->toBe(7);
+});

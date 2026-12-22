@@ -1,4 +1,4 @@
-<div class="space-y-6">
+<div class="space-y-6 pb-20 md:pb-0">
     @php($crumbs = ['Home' => route('home'), 'Shop' => route('shop')]
         + ($category ? [$category->name => route('category', $category)] : [])
         + [$product->name => null])
@@ -66,6 +66,26 @@
                     </div>
                 </fieldset>
             @endif
+
+            @error('cart')
+                <p role="alert" class="text-sm text-danger">{{ $message }}</p>
+            @enderror
+
+            @if ($selected->available() > 0)
+                <div wire:key="buy-{{ $selected->id }}" class="flex flex-wrap items-center gap-3">
+                    <x-ui.quantity-stepper :value="$quantity" :max="min($selected->available(), config('shop.max_line_quantity'))" wire:model="quantity" />
+                    <div class="hidden flex-1 md:block">
+                        <x-ui.button class="w-full" wire:click="addToCart({{ $selected->id }})" loading="addToCart">Add to cart</x-ui.button>
+                    </div>
+                </div>
+            @endif
+
+            {{-- Stays within thumb reach on phones. --}}
+            <div class="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface p-3 md:hidden">
+                <x-ui.button class="w-full" wire:click="addToCart({{ $selected->id }})" loading="addToCart" :disabled="$selected->available() === 0">
+                    {{ $selected->available() === 0 ? 'Out of stock' : 'Add to cart' }}
+                </x-ui.button>
+            </div>
 
             @if ($product->description)
                 <div class="whitespace-pre-line text-ink-soft">{{ $product->description }}</div>

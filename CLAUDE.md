@@ -153,7 +153,7 @@ Build these first and reuse them. Do not repeat long class strings across pages.
 | category_product | category_id, product_id |
 | product_variants | product_id, sku, price, stock, reserved, attributes (json) |
 | carts, cart_items | session_id or user_id, variant_id, qty |
-| orders | number, user_id (nullable), phone, email, status, subtotal, delivery_fee, discount, tax, total, access_token |
+| orders | number, user_id (nullable), customer_name, phone, email, status, delivery_zone_id (nullable), delivery_zone_name, delivery_address, delivery_note (nullable), subtotal, delivery_fee, discount, tax, total, access_token |
 | order_items | order_id, variant_id, name, sku, unit_price, qty |
 | payments | order_id, gateway, amount, phone, status, merchant_request_id, checkout_request_id (unique), mpesa_receipt (unique, nullable), result_code, result_desc |
 | payment_logs | payment_id (nullable), direction, payload (json), ip |
@@ -245,9 +245,9 @@ Work on one phase at a time. A phase is done when its checks pass. Do not start 
 **Done when:** an owner can add a product in admin and see it on the storefront.
 
 ### Phase 2: Cart and checkout
-- [ ] Guest and logged-in cart, merged on login
-- [ ] Delivery zones and fee calculation
-- [ ] `PlaceOrder` Action with stock reservation and server-side price recalculation
+- [x] Guest and logged-in cart, merged on login
+- [x] Delivery zones and fee calculation
+- [x] `PlaceOrder` Action with stock reservation and server-side price recalculation
 
 **Done when:** tests show an order can be placed, the last item cannot be sold twice, and tampered prices are ignored.
 

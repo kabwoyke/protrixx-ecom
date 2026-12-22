@@ -4,9 +4,10 @@ namespace App\Filament\Resources\Products;
 
 use App\Domain\Catalog\Product;
 use App\Domain\Catalog\ProductVariant;
-use App\Support\Money;
+use App\Filament\Forms\MoneyInput;
 use BackedEnum;
 use Filament\Actions\EditAction;
+use Filament\Forms\Components\Hidden;
 use Filament\Forms\Components\KeyValue;
 use Filament\Forms\Components\Repeater;
 use Filament\Forms\Components\Select;
@@ -16,6 +17,7 @@ use Filament\Forms\Components\TextInput;
 use Filament\Forms\Components\Toggle;
 use Filament\Resources\Resource;
 use Filament\Schemas\Components\Section;
+use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Icons\Heroicon;
@@ -24,6 +26,7 @@ use Filament\Tables\Columns\SpatieMediaLibraryImageColumn;
 use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Filters\TernaryFilter;
 use Filament\Tables\Table;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
 class ProductResource extends Resource
@@ -78,29 +81,32 @@ class ProductResource extends Resource
                     ->defaultItems(1)
                     ->addActionLabel('Add variant')
                     ->columns(3)
+                    ->mutateRelationshipDataBeforeCreateUsing(fn (array $data): array => Arr::except($data, 'stock_loaded'))
+                    ->mutateRelationshipDataBeforeSaveUsing(function (array $data): array {
+                        if (isset($data['stock_loaded']) && (int) $data['stock'] === (int) $data['stock_loaded']) {
+                            unset($data['stock']);
+                        }
+
+                        return Arr::except($data, 'stock_loaded');
+                    })
                     ->schema([
                         TextInput::make('sku')->label('SKU')->required()->maxLength(64)->distinct()->unique(),
-                        TextInput::make('price')
-                            ->label('Price (KES)')
-                            ->required()
-                            ->inputMode('decimal')
-                            // Kept as text so the amount never passes through a float.
-                            ->regex('/^\d{1,9}(\.\d{1,2})?$/')
-                            ->rule(fn () => function (string $attribute, mixed $value, \Closure $fail): void {
-                                if (preg_match('/^\d{1,9}(\.\d{1,2})?$/', (string) $value) && Money::shillings((string) $value)->cents < 100) {
-                                    $fail('The price must be at least KES 1.');
-                                }
-                            })
-                            ->formatStateUsing(fn (int|string|null $state): ?string => is_int($state)
-                                ? sprintf('%d.%02d', intdiv($state, 100), $state % 100)
-                                : $state)
-                            ->dehydrateStateUsing(fn (string $state): Money => Money::shillings($state)),
+                        MoneyInput::make('price', minimumCents: 100)->label('Price (KES)'),
                         TextInput::make('stock')
                             ->required()
                             ->integer()
                             ->minValue(fn (?ProductVariant $record): int => $record->reserved ?? 0)
                             ->maxValue(1_000_000)
-                            ->default(0),
+                            ->default(0)
+                            // Sales change stock while a form is open. Never overwrite that with a stale figure.
+                            ->rule(fn (Get $get, ?ProductVariant $record): \Closure => function (string $attribute, mixed $value, \Closure $fail) use ($get, $record): void {
+                                $loaded = $get('stock_loaded');
+
+                                if ($record && $loaded !== null && (int) $value !== (int) $loaded && ! in_array($record->stock, [(int) $loaded, (int) $value], true)) {
+                                    $fail("Stock is now {$record->stock}. Reload the page before changing it.");
+                                }
+                            }),
+                        Hidden::make('stock_loaded')->formatStateUsing(fn (?ProductVariant $record): ?int => $record?->stock),
                         KeyValue::make('attributes')
                             ->label('Options')
                             ->keyLabel('Option (e.g. Size)')
