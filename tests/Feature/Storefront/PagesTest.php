@@ -2,7 +2,7 @@
 
 beforeEach(fn () => $this->withoutVite());
 
-it('shows the home page', function () {
+it('shows an empty state before there are products', function () {
     $this->get('/')->assertOk()->assertSee('The shop is being set up');
 });
 

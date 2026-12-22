@@ -13,8 +13,20 @@
     <a href="#main" class="sr-only focus:not-sr-only focus:absolute focus:m-2 focus:rounded-control focus:bg-surface focus:px-4 focus:py-2">Skip to content</a>
 
     <header class="border-b border-line">
-        <div class="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6">
-            <a href="{{ route('home') }}" wire:navigate class="text-lg font-semibold">{{ config('app.name') }}</a>
+        <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 px-4 py-2 sm:px-6">
+            <a href="{{ route('home') }}" wire:navigate class="flex min-h-11 items-center text-lg font-semibold">{{ config('app.name') }}</a>
+            <form action="{{ route('shop') }}" method="get" role="search" class="ml-auto w-44 sm:w-72">
+                <label for="site-search" class="sr-only">Search products</label>
+                <input id="site-search" type="search" name="q" maxlength="100" placeholder="Search" class="min-h-11 w-full rounded-control border border-ink-soft/50 px-3.5">
+            </form>
+            <nav aria-label="Categories" class="w-full overflow-x-auto">
+                <ul class="flex gap-5 text-sm font-medium whitespace-nowrap">
+                    <li><a href="{{ route('shop') }}" wire:navigate class="flex min-h-11 items-center hover:text-brand">All products</a></li>
+                    @foreach ($navCategories as $item)
+                        <li><a href="{{ route('category', $item) }}" wire:navigate class="flex min-h-11 items-center hover:text-brand">{{ $item->name }}</a></li>
+                    @endforeach
+                </ul>
+            </nav>
         </div>
     </header>
 

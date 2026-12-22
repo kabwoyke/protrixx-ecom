@@ -149,7 +149,8 @@ Build these first and reuse them. Do not repeat long class strings across pages.
 |---|---|
 | users | name, email, phone, password |
 | categories | parent_id, name, slug, is_active |
-| products | name, slug, description, is_active |
+| products | name, slug, description, is_active, is_featured |
+| category_product | category_id, product_id |
 | product_variants | product_id, sku, price, stock, reserved, attributes (json) |
 | carts, cart_items | session_id or user_id, variant_id, qty |
 | orders | number, user_id (nullable), phone, email, status, subtotal, delivery_fee, discount, tax, total, access_token |
@@ -237,9 +238,9 @@ Work on one phase at a time. A phase is done when its checks pass. Do not start 
 **Done when:** a fresh clone installs with the commands above and tests pass.
 
 ### Phase 1: Catalog and admin
-- [ ] Migrations, models, factories and seeders for categories, products, variants
-- [ ] Filament resources with image uploads and stock fields
-- [ ] Storefront: home, category, product page, search
+- [x] Migrations, models, factories and seeders for categories, products, variants
+- [x] Filament resources with image uploads and stock fields
+- [x] Storefront: home, category, product page, search
 
 **Done when:** an owner can add a product in admin and see it on the storefront.
 

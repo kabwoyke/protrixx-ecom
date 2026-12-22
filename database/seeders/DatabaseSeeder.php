@@ -21,5 +21,7 @@ class DatabaseSeeder extends Seeder
             ?? User::factory()->create(['name' => 'Shop Owner', 'email' => 'owner@example.com']);
 
         $owner->assignRole(Role::Owner);
+
+        $this->call(CatalogSeeder::class);
     }
 }
