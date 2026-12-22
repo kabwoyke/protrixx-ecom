@@ -8,6 +8,8 @@ use App\Domain\Cart\CurrentCart;
 use App\Domain\Orders\CheckoutDetails;
 use App\Domain\Orders\PlaceOrder;
 use App\Domain\Orders\Totals;
+use App\Domain\Payments\PaymentException;
+use App\Domain\Payments\StartPayment;
 use App\Domain\Shipping\DeliveryZone;
 use App\Support\Money;
 use App\Support\PhoneNumber;
@@ -59,7 +61,7 @@ class Checkout extends Component
         $this->resetErrorBag($property);
     }
 
-    public function placeOrder(PlaceOrder $placeOrder, CurrentCart $currentCart): void
+    public function placeOrder(PlaceOrder $placeOrder, CurrentCart $currentCart, StartPayment $startPayment): void
     {
         $data = $this->validate();
         $this->resetErrorBag('order');
@@ -98,6 +100,13 @@ class Checkout extends Component
             $this->dispatch('cart-updated');
 
             return;
+        }
+
+        try {
+            $startPayment->handle($order, $data['phone'], request()->ip());
+        } catch (PaymentException $e) {
+            // The order stands. Its page shows the pay button again.
+            session()->flash('payment_error', $e->getMessage());
         }
 
         $this->redirectRoute('order', ['order' => $order->access_token]);

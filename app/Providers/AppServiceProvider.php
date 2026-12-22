@@ -3,6 +3,8 @@
 namespace App\Providers;
 
 use App\Domain\Cart\MergeGuestCart;
+use App\Domain\Payments\Mpesa\MpesaGateway;
+use App\Domain\Payments\PaymentGateway;
 use App\View\Composers\StorefrontComposer;
 use Illuminate\Auth\Events\Login;
 use Illuminate\Database\Eloquent\Model;
@@ -14,7 +16,7 @@ class AppServiceProvider extends ServiceProvider
 {
     public function register(): void
     {
-        //
+        $this->app->bind(PaymentGateway::class, MpesaGateway::class);
     }
 
     public function boot(): void

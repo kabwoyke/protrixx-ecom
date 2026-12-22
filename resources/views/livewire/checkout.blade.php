@@ -41,7 +41,8 @@
                         <div class="flex justify-between text-ink-soft"><dt>Includes VAT</dt><dd>{{ $totals->tax->format() }}</dd></div>
                     @endif
                 </dl>
-                <x-ui.button type="submit" loading="placeOrder" class="w-full">Place order</x-ui.button>
+                <x-ui.button type="submit" loading="placeOrder" class="w-full">{{ $zone ? 'Pay '.$totals->total->format() : 'Pay with M-Pesa' }}</x-ui.button>
+                <p class="text-xs text-ink-soft">You will get an M-Pesa prompt on your phone.</p>
             </section>
         </form>
     @endif

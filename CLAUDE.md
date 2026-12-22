@@ -252,13 +252,15 @@ Work on one phase at a time. A phase is done when its checks pass. Do not start 
 **Done when:** tests show an order can be placed, the last item cannot be sold twice, and tampered prices are ignored.
 
 ### Phase 3: M-Pesa payments
-- [ ] `PaymentGateway` contract and `MpesaGateway`
-- [ ] STK Push, callback route, queued processing, STK Query
-- [ ] Waiting screen with retry
-- [ ] Scheduled jobs for reconciliation and expiry
-- [ ] Admin payment list, logs and a `needs_review` queue
+- [x] `PaymentGateway` contract and `MpesaGateway`
+- [x] STK Push, callback route, queued processing, STK Query
+- [x] Waiting screen with retry
+- [x] Scheduled jobs for reconciliation and expiry
+- [x] Admin payment list, logs and a `needs_review` queue
 
 **Done when:** `Http::fake()` tests cover success, user cancel, insufficient funds, timeout, duplicate callback, forged callback, wrong amount and late success, and one sandbox payment works end to end over a public HTTPS URL.
+
+**Still open (2026-12-22):** the fake-HTTP tests pass; the sandbox payment over public HTTPS has not been run. Phase 3 is not done until it has.
 
 ### Phase 4: Orders and notifications
 - [ ] Admin order management and status transitions
