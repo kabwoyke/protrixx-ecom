@@ -1,0 +1,17 @@
+/* A client theme overrides these values; views only use the token names. */
+@theme {
+    --color-brand: #0f766e;
+    --color-brand-contrast: #ffffff;
+    --color-accent: #f59e0b;
+    --color-surface: #ffffff;
+    --color-muted: #f5f5f4;
+    --color-line: #e7e5e4;
+    --color-ink: #1c1917;
+    --color-ink-soft: #57534e;
+    --color-success: #15803d;
+    --color-warning: #92400e;
+    --color-danger: #b91c1c;
+    --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+    --radius-card: 1rem;
+    --radius-control: 0.75rem;
+}
