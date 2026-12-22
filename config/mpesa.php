@@ -16,4 +16,7 @@ return [
 
     // STK prompts allowed per minute, per phone number and per visitor.
     'attempts_per_minute' => 3,
+
+    // Tries at matching a callback to a payment before the owner is told it matches none.
+    'unmatched_attempts' => 5,
 ];

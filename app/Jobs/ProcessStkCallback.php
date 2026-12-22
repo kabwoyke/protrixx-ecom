@@ -6,9 +6,9 @@ use App\Domain\Payments\CallbackData;
 use App\Domain\Payments\ConfirmPayment;
 use App\Domain\Payments\Payment;
 use App\Domain\Payments\PaymentLog;
+use App\Notifications\PaymentNeedsAttention;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
-use Illuminate\Support\Facades\Log;
 
 class ProcessStkCallback implements ShouldQueue
 {
@@ -36,10 +36,10 @@ class ProcessStkCallback implements ShouldQueue
 
         if (! $payment) {
             // The callback can beat us to saving the request id, so try again before giving up.
-            if ($this->attempts() < $this->tries) {
+            if ($this->attempts() < min($this->tries, (int) config('mpesa.unmatched_attempts'))) {
                 $this->release(10);
-            } else {
-                Log::warning('STK callback matches no payment', ['payment_log_id' => $log->id]);
+            } elseif ($data->resultCode === '0') {
+                PaymentNeedsAttention::send(null, "M-Pesa reported a payment that matches no order (payment log {$log->id}). Check the statement.");
             }
 
             return;

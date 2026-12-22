@@ -11,6 +11,7 @@ use App\Domain\Payments\PaymentStatus;
 use App\Support\PhoneNumber;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Response;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Log;
@@ -71,6 +72,14 @@ class MpesaGateway implements PaymentGateway
         }
 
         $this->log($payment, ['endpoint' => 'stkpush', 'status' => $response->status(), 'response' => $response->json() ?? []]);
+        $this->forgetRejectedToken($response);
+
+        // A server error with no Daraja error code is like no answer: the prompt may have gone out.
+        if ($response->serverError() && ! $response->json('errorCode')) {
+            Log::warning('STK Push failed without an error code', ['payment_id' => $payment->id, 'status' => $response->status()]);
+
+            throw new PaymentException('M-Pesa did not answer. If a prompt appears on your phone you may complete it, otherwise try again in a few minutes.');
+        }
 
         if (! $response->successful() || (string) $response->json('ResponseCode') !== '0' || ! $response->json('CheckoutRequestID')) {
             $payment->update([
@@ -109,6 +118,8 @@ class MpesaGateway implements PaymentGateway
         }
 
         $this->log($payment, ['endpoint' => 'stkpushquery', 'status' => $response->status(), 'response' => $response->json() ?? []]);
+
+        $this->forgetRejectedToken($response);
 
         // Daraja answers "still being processed" with an HTTP 500, so any error means unknown.
         if (! $response->successful() || $response->json('ResultCode') === null) {
@@ -167,7 +178,7 @@ class MpesaGateway implements PaymentGateway
 
     private function token(): string
     {
-        $key = 'mpesa:token:'.sha1(config('mpesa.env').config('mpesa.consumer_key'));
+        $key = $this->tokenKey();
 
         if ($token = Cache::get($key)) {
             return $token;
@@ -192,6 +203,19 @@ class MpesaGateway implements PaymentGateway
         Cache::put($key, $token, max(60, (int) $response->json('expires_in', 3600) - 60));
 
         return $token;
+    }
+
+    private function tokenKey(): string
+    {
+        return 'mpesa:token:'.sha1(config('mpesa.env').config('mpesa.consumer_key'));
+    }
+
+    /** Daraja can revoke a token early, so a rejection must not leave it cached for the rest of the hour. */
+    private function forgetRejectedToken(Response $response): void
+    {
+        if ($response->status() === 401 || $response->json('errorCode') === '404.001.03') {
+            Cache::forget($this->tokenKey());
+        }
     }
 
     /** @param array<string, mixed> $payload */

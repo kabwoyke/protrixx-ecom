@@ -3,7 +3,6 @@
 namespace App\Notifications;
 
 use App\Domain\Customers\Role;
-use App\Domain\Orders\Order;
 use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -16,20 +15,20 @@ class PaymentNeedsAttention extends Notification implements ShouldQueue
 {
     use Queueable;
 
-    public function __construct(public string $orderNumber, public string $reason)
+    public function __construct(public ?string $orderNumber, public string $reason)
     {
         // Never send about a change that gets rolled back.
         $this->afterCommit();
     }
 
     /** Alerts every owner. */
-    public static function send(Order $order, string $reason): void
+    public static function send(?string $orderNumber, string $reason): void
     {
-        Log::warning('Payment needs attention', ['order' => $order->number, 'reason' => $reason]);
+        Log::warning('Payment needs attention', ['order' => $orderNumber, 'reason' => $reason]);
 
         Notifier::send(
             User::query()->whereHas('roles', fn ($roles) => $roles->where('name', Role::Owner->value))->get(),
-            new self($order->number, $reason),
+            new self($orderNumber, $reason),
         );
     }
 
@@ -42,7 +41,7 @@ class PaymentNeedsAttention extends Notification implements ShouldQueue
     public function toMail(object $notifiable): MailMessage
     {
         return (new MailMessage)
-            ->subject("Order {$this->orderNumber} needs your attention")
+            ->subject($this->orderNumber ? "Order {$this->orderNumber} needs your attention" : 'A payment needs your attention')
             ->line($this->reason)
             ->action('Open the admin', url('/admin'));
     }

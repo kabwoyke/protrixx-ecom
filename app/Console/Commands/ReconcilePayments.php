@@ -27,6 +27,10 @@ class ReconcilePayments extends Command
         Payment::query()
             ->where('status', PaymentStatus::Pending)
             ->where('updated_at', '<=', now()->subMinute())
+            // Every minute while fresh, then every ten, so a stuck payment does not flood Daraja and the logs.
+            ->where(fn ($query) => $query
+                ->where('created_at', '>=', now()->subMinutes(10))
+                ->orWhere('updated_at', '<=', now()->subMinutes(10)))
             // After a day, stop asking. It stays visible as pending in the admin.
             ->where('created_at', '>=', now()->subDay())
             ->orderBy('updated_at')
