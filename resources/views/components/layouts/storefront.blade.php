@@ -19,11 +19,12 @@
 
     <header class="border-b border-line">
         <div class="mx-auto flex max-w-7xl flex-wrap items-center gap-x-3 px-4 py-2 sm:gap-x-6 sm:px-6">
-            <a href="{{ route('home') }}" wire:navigate class="flex min-h-11 items-center text-lg font-semibold">{{ config('app.name') }}</a>
-            <form action="{{ route('shop') }}" method="get" role="search" class="ml-auto w-36 sm:w-72">
+            <a href="{{ route('home') }}" wire:navigate class="mr-auto flex min-h-11 items-center text-lg font-semibold sm:mr-0">{{ config('app.name') }}</a>
+            <form action="{{ route('shop') }}" method="get" role="search" class="order-last w-full sm:order-none sm:ml-auto sm:w-72">
                 <label for="site-search" class="sr-only">Search products</label>
                 <input id="site-search" type="search" name="q" maxlength="100" placeholder="Search" class="min-h-11 w-full rounded-control border border-ink-soft/50 px-3.5">
             </form>
+            <a href="{{ auth()->check() ? route('account') : route('login') }}" wire:navigate class="flex min-h-11 items-center rounded-control px-2 text-sm font-semibold hover:bg-muted">{{ auth()->check() ? 'Account' : 'Sign in' }}</a>
             <livewire:cart-drawer />
             <nav aria-label="Categories" class="w-full overflow-x-auto">
                 <ul class="flex gap-5 text-sm font-medium whitespace-nowrap">

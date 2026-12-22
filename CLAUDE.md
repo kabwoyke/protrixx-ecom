@@ -263,11 +263,11 @@ Work on one phase at a time. A phase is done when its checks pass. Do not start 
 **Still open (2026-12-22):** the fake-HTTP tests pass; the sandbox payment over public HTTPS has not been run. Phase 3 is not done until it has.
 
 ### Phase 4: Orders and notifications
-- [ ] Admin order management and status transitions
-- [ ] Order tracking by secure link, customer account and history
-- [ ] Email and SMS notifications, queued, with a swappable SMS driver
-- [ ] Printable receipt
-- [ ] Sales and stock reports
+- [x] Admin order management and status transitions
+- [x] Order tracking by secure link, customer account and history
+- [x] Email and SMS notifications, queued, with a swappable SMS driver
+- [x] Printable receipt
+- [x] Sales and stock reports
 
 **Done when:** a paid order can be followed from payment to delivery.
 

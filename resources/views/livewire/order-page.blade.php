@@ -59,6 +59,14 @@
         @endif
     </div>
 
+    @if (in_array($order->status, OrderStatus::standingSales(), true))
+        <x-ui.order-timeline :steps="['Paid', 'Processing', 'Shipped', 'Delivered']" :current="array_search($order->status, OrderStatus::standingSales(), true)" />
+    @endif
+
+    @if (in_array($order->status, [...OrderStatus::standingSales(), OrderStatus::Refunded], true))
+        <x-ui.button variant="secondary" :href="route('receipt', $order->access_token)">View receipt</x-ui.button>
+    @endif
+
     @if ($order->status === OrderStatus::PendingPayment && ! $waiting)
         <form wire:submit="pay" class="space-y-3" novalidate>
             <x-ui.input name="phone" label="M-Pesa phone number" type="tel" inputmode="tel" hint="For example 0712 345 678" wire:model="phone" />

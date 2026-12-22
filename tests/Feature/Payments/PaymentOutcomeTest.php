@@ -6,6 +6,7 @@ use App\Domain\Payments\ConfirmPayment;
 use App\Domain\Payments\PaymentLog;
 use App\Domain\Payments\PaymentStatus;
 use App\Models\User;
+use App\Notifications\OrderStatusUpdated;
 use App\Notifications\PaymentNeedsAttention;
 use Database\Seeders\RoleSeeder;
 use Illuminate\Support\Facades\Notification;
@@ -31,7 +32,8 @@ it('marks the order paid and takes the stock when the query confirms it', functi
     expect($payment->refresh()->only('status', 'mpesa_receipt'))->toBe(['status' => PaymentStatus::Success, 'mpesa_receipt' => 'TLK4ABC123'])
         ->and($payment->order->status)->toBe(OrderStatus::Paid)
         ->and(variantOf($payment->order)->only('stock', 'reserved'))->toBe(['stock' => 3, 'reserved' => 0]);
-    Notification::assertNothingSent();
+    Notification::assertNotSentTo($this->owner, PaymentNeedsAttention::class);
+    Notification::assertSentTimes(OrderStatusUpdated::class, 1);
 });
 
 it('leaves the order unpaid and the stock held when the payment does not go through', function (int $code, PaymentStatus $status) {
@@ -67,7 +69,8 @@ it('applies a repeated callback only once', function () {
     deliver(callbackPayload($payment));
 
     expect(variantOf($payment->order)->only('stock', 'reserved'))->toBe(['stock' => 3, 'reserved' => 0]);
-    Notification::assertNothingSent();
+    Notification::assertNotSentTo($this->owner, PaymentNeedsAttention::class);
+    Notification::assertSentTimes(OrderStatusUpdated::class, 1);
 });
 
 it('does not trust a callback that claims success', function () {

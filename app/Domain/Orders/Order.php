@@ -3,7 +3,7 @@
 namespace App\Domain\Orders;
 
 use App\Domain\Payments\Payment;
-use App\Policies\ReadOnlyPolicy;
+use App\Policies\OrderPolicy;
 use App\Support\Money;
 use App\Support\MoneyCast;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\UsePolicy;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Notifications\Notifiable;
 
 /**
  * @property OrderStatus $status
@@ -25,9 +26,21 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
     'delivery_address', 'delivery_note', 'subtotal', 'delivery_fee', 'discount', 'tax', 'total', 'access_token',
 ])]
 #[Hidden(['access_token'])]
-#[UsePolicy(ReadOnlyPolicy::class)]
+#[UsePolicy(OrderPolicy::class)]
 class Order extends Model
 {
+    use Notifiable;
+
+    public function routeNotificationForMail(): ?string
+    {
+        return $this->email;
+    }
+
+    public function routeNotificationForSms(): string
+    {
+        return $this->phone;
+    }
+
     /** @return HasMany<OrderItem, $this> */
     public function items(): HasMany
     {

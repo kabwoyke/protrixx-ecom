@@ -3,6 +3,7 @@
 namespace App\Domain\Orders;
 
 use App\Domain\Catalog\ProductVariant;
+use App\Events\OrderStatusChanged;
 use Illuminate\Support\Facades\DB;
 use LogicException;
 
@@ -33,6 +34,7 @@ class TransitionOrder
 
             $locked->update(['status' => $to]);
             $order->setAttribute('status', $to)->syncOriginalAttribute('status');
+            OrderStatusChanged::dispatch($locked, $from, $to);
 
             return $locked;
         }, attempts: 3);

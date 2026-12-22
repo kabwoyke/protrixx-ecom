@@ -14,6 +14,12 @@ enum OrderStatus: string
     case Refunded = 'refunded';
     case NeedsReview = 'needs_review';
 
+    /** @return list<self> paid for, and neither cancelled nor refunded */
+    public static function standingSales(): array
+    {
+        return [self::Paid, self::Processing, self::Shipped, self::Delivered];
+    }
+
     public function canBecome(self $next): bool
     {
         return in_array($next, match ($this) {
